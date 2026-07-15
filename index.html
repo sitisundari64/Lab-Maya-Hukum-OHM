@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorium Maya - Hukum Ohm</title>
+    <script src="[cdnjs.cloudflare.com](https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js)"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .login-container h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            color: #aaa;
+            font-weight: normal;
+        }
+
+        .login-icon {
+            text-align: center;
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccc;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #666;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            color: #1a1a2e;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Main Lab */
+        .lab-container {
+            display: none;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .lab-header {
+            text-align: center;
+            padding: 20px 0 30px;
+        }
+
+        .lab-header h1 {
+            font-size: 2rem;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .user-info {
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
+        }
+
+        @media (max-width: 1000px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Circuit Area */
+        .circuit-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #00d4ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .circuit-workspace {
+            background: #0d1117;
+            border-radius: 15px;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+        }
+
+        /* SVG Circuit */
+        .circuit-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Wire styling */
+        .wire {
+            stroke: #ffd700;
+            stroke-width: 4;
+            fill: none;
+            filter: drop-shadow(0 0 3px rgba(255, 215, 0, 0.5));
+        }
+
+        .wire-glow {
+            stroke: rgba(255, 215, 0, 0.3);
+            stroke-width: 10;
+            fill: none;
+        }
+
+        /* Component Panels */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            color: #00d4ff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Slider Controls */
+        .slider-control {
+            margin-bottom: 20px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .slider-value {
+            color: #00ff88;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #2a2a4a;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #00ff88);
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        /* Meters Display */
+        .meter-display {
+            background: #000;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid;
+            margin-bottom: 15px;
+        }
+
+        .meter-display.ammeter {
+            border-color: #ff6b6b;
+        }
+
+        .meter-display.voltmeter {
+            border-color: #4ecdc4;
+        }
+
+        .meter-label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .meter-value {
+            font-size: 2rem;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        .meter-value.current {
+            color: #ff6b6b;
+        }
+
+        .meter-value.voltage {
+            color: #4ecdc4;
+        }
+
+        .meter-unit {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        /* Data Table */
+        .data-section {
+            margin-top: 25px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-table th {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            color: #ddd;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .btn-record {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #00d4ff, #0099cc);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-record:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-clear {
+            background: linear-gradient(90deg, #ff6b6b, #cc5555);
+            margin-top: 10px;
+        }
+
+        /* Theory Section */
+        .theory-section {
+            margin-top: 25px;
+        }
+
+        .theory-box {
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #00d4ff;
+        }
+
+        .theory-box h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .theory-box p {
+            color: #ccc;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .formula {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.5rem;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+        }
+
+        /* Conclusion */
+        .conclusion-box {
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #00ff88;
+            margin-top: 20px;
+        }
+
+        .conclusion-box h3 {
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        .conclusion-box p {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        /* Download Button */
+        .btn-download {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-download:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 40px;
+        }
+
+        footer span {
+            color: #00d4ff;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .current-flow {
+            animation: flowAnimation 1s linear infinite;
+        }
+
+        @keyframes flowAnimation {
+            0% { stroke-dashoffset: 20; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        /* Electron Animation */
+        .electron {
+            fill: #00d4ff;
+            filter: drop-shadow(0 0 5px #00d4ff);
+        }
+
+        /* Component Labels in Circuit */
+        .component-label {
+            fill: #fff;
+            font-size: 12px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .component-value {
+            fill: #00ff88;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            .lab-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .circuit-workspace {
+                height: 300px;
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(0, 255, 136, 0.9);
+            color: #1a1a2e;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: rgba(255, 107, 107, 0.9);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-icon">⚡</div>
+            <h1>Laboratorium Maya Fisika</h1>
+            <h2>Simulasi Hukum Ohm - Rangkaian Listrik</h2>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="nama">Nama Lengkap</label>
+                    <input type="text" id="nama" placeholder="Masukkan nama lengkap" required>
+                </div>
+                <div class="form-group">
+                    <label for="kelas">Kelas</label>
+                    <input type="text" id="kelas" placeholder="Contoh: XII IPA 1" required>
+                </div>
+                <button type="submit" class="btn-login">🔬 Mulai Praktikum</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lab Container -->
+    <div class="lab-container" id="labContainer">
+        <header class="lab-header">
+            <h1>⚡ Laboratorium Maya: Hukum Ohm</h1>
+            <p class="user-info">Praktikan: <span id="displayNama">-</span> | Kelas: <span id="displayKelas">-</span></p>
+        </header>
+
+        <div class="main-content">
+            <!-- Circuit Panel -->
+            <div class="circuit-panel">
+                <h2 class="panel-title">🔌 Rangkaian Listrik Virtual</h2>
+                
+                <div class="circuit-workspace">
+                    <svg class="circuit-svg" viewBox="0 0 600 400" id="circuitSvg">
+                        <!-- Background Grid -->
+                        <defs>
+                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                            </pattern>
+                            <!-- Gradient for battery -->
+                            <linearGradient id="batteryGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#ff6b6b"/>
+                                <stop offset="100%" style="stop-color:#4ecdc4"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="600" height="400" fill="url(#grid)"/>
+                        
+                        <!-- Wire Glow Effect -->
+                        <path class="wire-glow" d="M 100 200 L 100 80 L 500 80 L 500 200" id="wireTop"/>
+                        <path class="wire-glow" d="M 100 200 L 100 320 L 500 320 L 500 200" id="wireBottom"/>
+                        
+                        <!-- Main Wires -->
+                        <path class="wire" d="M 100 200 L 100 80 L 230 80" id="wire1"/>
+                        <path class="wire" d="M 370 80 L 500 80 L 500 200" id="wire2"/>
+                        <path class="wire" d="M 100 200 L 100 320 L 500 320 L 500 200" id="wire3"/>
+                        
+                        <!-- Current Flow Animation -->
+                        <path class="wire" d="M 100 200 L 100 80 L 230 80" 
+                              stroke-dasharray="5,10" stroke="#00d4ff" id="currentFlow1"/>
+                        <path class="wire" d="M 370 80 L 500 80 L 500 200" 
+                              stroke-dasharray="5,10" stroke="#00d4ff" id="currentFlow2"/>
+                        <path class="wire" d="M 100 200 L 100 320 L 500 320 L 500 200" 
+                              stroke-dasharray="5,10" stroke="#00d4ff" id="currentFlow3"/>
+                        
+                        <!-- Battery -->
+                        <g id="battery" transform="translate(100, 160)">
+                            <rect x="-30" y="0" width="60" height="80" rx="5" fill="#2a2a4a" stroke="#4ecdc4" stroke-width="2"/>
+                            <rect x="-20" y="10" width="40" height="25" fill="#4ecdc4" opacity="0.3"/>
+                            <rect x="-20" y="45" width="40" height="25" fill="#ff6b6b" opacity="0.3"/>
+                            <text x="0" y="30" text-anchor="middle" class="component-label">+</text>
+                            <text x="0" y="65" text-anchor="middle" class="component-label">−</text>
+                            <text x="0" y="-10" text-anchor="middle" class="component-label">Baterai</text>
+                            <text x="0" y="100" text-anchor="middle" class="component-value" id="batteryLabel">6 V</text>
+                        </g>
+                        
+                        <!-- Resistor -->
+                        <g id="resistor" transform="translate(300, 55)">
+                            <rect x="-70" y="0" width="140" height="50" rx="5" fill="#2a2a4a" stroke="#ff6b6b" stroke-width="2"/>
+                            <path d="M -60 25 L -40 10 L -20 40 L 0 10 L 20 40 L 40 10 L 60 25" 
+                                  stroke="#ff6b6b" stroke-width="3" fill="none"/>
+                            <text x="0" y="-10" text-anchor="middle" class="component-label">Resistor (R)</text>
+                            <text x="0" y="70" text-anchor="middle" class="component-value" id="resistorLabel">100 Ω</text>
+                        </g>
+                        
+                        <!-- Ammeter -->
+                        <g id="ammeter" transform="translate(500, 160)">
+                            <circle cx="0" cy="40" r="35" fill="#1a1a2e" stroke="#ff6b6b" stroke-width="3"/>
+                            <text x="0" y="35" text-anchor="middle" fill="#ff6b6b" font-size="20" font-weight="bold">A</text>
+                            <text x="0" y="52" text-anchor="middle" class="component-value" id="ammeterDisplay">0.06</text>
+                            <text x="0" y="-5" text-anchor="middle" class="component-label">Amperemeter</text>
+                            <line x1="0" y1="15" x2="0" y2="25" stroke="#ff6b6b" stroke-width="2"/>
+                        </g>
+                        
+                        <!-- Voltmeter (parallel connection shown) -->
+                        <g id="voltmeter" transform="translate(300, 200)">
+                            <circle cx="0" cy="0" r="30" fill="#1a1a2e" stroke="#4ecdc4" stroke-width="3"/>
+                            <text x="0" y="-5" text-anchor="middle" fill="#4ecdc4" font-size="18" font-weight="bold">V</text>
+                            <text x="0" y="12" text-anchor="middle" class="component-value" id="voltmeterDisplay">6.00</text>
+                            <text x="0" y="45" text-anchor="middle" class="component-label">Voltmeter</text>
+                            <!-- Voltmeter connections -->
+                            <line x1="-30" y1="0" x2="-60" y2="0" stroke="#4ecdc4" stroke-width="2" stroke-dasharray="4,2"/>
+                            <line x1="30" y1="0" x2="60" y2="0" stroke="#4ecdc4" stroke-width="2" stroke-dasharray="4,2"/>
+                        </g>
+                        
+                        <!-- Electron animations -->
+                        <circle class="electron" r="4" id="electron1">
+                            <animateMotion dur="2s" repeatCount="indefinite">
+                                <mpath href="#wire1"/>
+                            </animateMotion>
+                        </circle>
+                        <circle class="electron" r="4" id="electron2">
+                            <animateMotion dur="2s" repeatCount="indefinite" begin="0.5s">
+                                <mpath href="#wire2"/>
+                            </animateMotion>
+                        </circle>
+                        <circle class="electron" r="4" id="electron3">
+                            <animateMotion dur="3s" repeatCount="indefinite">
+                                <mpath href="#wire3"/>
+                            </animateMotion>
+                        </circle>
+                        
+                        <!-- Circuit Info -->
+                        <text x="300" y="380" text-anchor="middle" fill="#666" font-size="12">
+                            Rangkaian Seri Sederhana - Hukum Ohm
+                        </text>
+                    </svg>
+                </div>
+
+                <!-- Theory Section -->
+                <div class="theory-section">
+                    <div class="theory-box">
+                        <h3>📚 Landasan Teori</h3>
+                        <p><strong>Hukum Ohm</strong> menyatakan bahwa besar arus listrik (I) yang mengalir melalui sebuah penghantar berbanding lurus dengan tegangan (V) dan berbanding terbalik dengan hambatan (R).</p>
+                        <div class="formula">V = I × R</div>
+                        <p>Dimana:<br>
+                        • <strong>V</strong> = Tegangan listrik (Volt)<br>
+                        • <strong>I</strong> = Kuat arus listrik (Ampere)<br>
+                        • <strong>R</strong> = Hambatan listrik (Ohm)</p>
+                    </div>
+
+                    <div class="conclusion-box" id="conclusionBox">
+                        <h3>✅ Kesimpulan Percobaan</h3>
+                        <p id="conclusionText">Lakukan percobaan dan catat minimal 3 data untuk melihat kesimpulan.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="control-panel">
+                <!-- Voltage Control -->
+                <div class="card">
+                    <h3 class="card-title">🔋 Pengaturan Tegangan</h3>
+                    <div class="slider-control">
+                        <div class="slider-label">
+                            <span>Tegangan Baterai</span>
+                            <span class="slider-value" id="voltageValue">6 V</span>
+                        </div>
+                        <input type="range" id="voltageSlider" min="1" max="12" value="6" step="0.5">
+                    </div>
+                </div>
+
+                <!-- Resistance Control -->
+                <div class="card">
+                    <h3 class="card-title">⚡ Pengaturan Hambatan</h3>
+                    <div class="slider-control">
+                        <div class="slider-label">
+                            <span>Hambatan Resistor</span>
+                            <span class="slider-value" id="resistanceValue">100 Ω</span>
+                        </div>
+                        <input type="range" id="resistanceSlider" min="10" max="500" value="100" step="10">
+                    </div>
+                </div>
+
+                <!-- Meters -->
+                <div class="card">
+                    <h3 class="card-title">📊 Hasil Pengukuran</h3>
+                    <div class="meter-display ammeter">
+                        <div class="meter-label">AMPEREMETER</div>
+                        <div class="meter-value current" id="currentDisplay">0.060</div>
+                        <div class="meter-unit">Ampere (A)</div>
+                    </div>
+                    <div class="meter-display voltmeter">
+                        <div class="meter-label">VOLTMETER</div>
+                        <div class="meter-value voltage" id="voltageDisplay">6.00</div>
+                        <div class="meter-unit">Volt (V)</div>
+                    </div>
+                </div>
+
+                <!-- Data Recording -->
+                <div class="card">
+                    <h3 class="card-title">📝 Tabel Data Percobaan</h3>
+                    <table class="data-table" id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>V (Volt)</th>
+                                <th>R (Ω)</th>
+                                <th>I (A)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            <!-- Data rows will be added here -->
+                        </tbody>
+                    </table>
+                    <button class="btn-record" onclick="recordData()">
+                        📊 Catat Data
+                    </button>
+                    <button class="btn-record btn-clear" onclick="clearData()">
+                        🗑️ Hapus Semua Data
+                    </button>
+                </div>
+
+                <!-- Download Button -->
+                <button class="btn-download" onclick="downloadPDF()" id="downloadBtn">
+                    📄 Unduh Laporan PDF
+                </button>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 <span>Siti Sundari, M.Pd.</span> | Laboratorium Maya Fisika SMA</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Data berhasil dicatat!</div>
+
+    <script>
+        // Global Variables
+        let userData = {
+            nama: '',
+            kelas: ''
+        };
+        let experimentData = [];
+        let dataCounter = 0;
+
+        // Login Form Handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            userData.nama = document.getElementById('nama').value.trim();
+            userData.kelas = document.getElementById('kelas').value.trim();
+            
+            if (userData.nama && userData.kelas) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('labContainer').style.display = 'block';
+                document.getElementById('displayNama').textContent = userData.nama;
+                document.getElementById('displayKelas').textContent = userData.kelas;
+            }
+        });
+
+        // Slider Event Listeners
+        document.getElementById('voltageSlider').addEventListener('input', updateCircuit);
+        document.getElementById('resistanceSlider').addEventListener('input', updateCircuit);
+
+        // Update Circuit Function
+        function updateCircuit() {
+            const voltage = parseFloat(document.getElementById('voltageSlider').value);
+            const resistance = parseFloat(document.getElementById('resistanceSlider').value);
+            const current = voltage / resistance;
+
+            // Update display values
+            document.getElementById('voltageValue').textContent = voltage + ' V';
+            document.getElementById('resistanceValue').textContent = resistance + ' Ω';
+            document.getElementById('currentDisplay').textContent = current.toFixed(4);
+            document.getElementById('voltageDisplay').textContent = voltage.toFixed(2);
+
+            // Update SVG labels
+            document.getElementById('batteryLabel').textContent = voltage + ' V';
+            document.getElementById('resistorLabel').textContent = resistance + ' Ω';
+            document.getElementById('ammeterDisplay').textContent = current.toFixed(3);
+            document.getElementById('voltmeterDisplay').textContent = voltage.toFixed(1);
+
+            // Adjust animation speed based on current
+            const animationDuration = Math.max(0.5, 3 - (current * 20));
+            document.querySelectorAll('.electron').forEach(el => {
+                const animateMotion = el.querySelector('animateMotion');
+                if (animateMotion) {
+                    animateMotion.setAttribute('dur', animationDuration + 's');
+                }
+            });
+        }
+
+        // Record Data Function
+        function recordData() {
+            const voltage = parseFloat(document.getElementById('voltageSlider').value);
+            const resistance = parseFloat(document.getElementById('resistanceSlider').value);
+            const current = voltage / resistance;
+
+            dataCounter++;
+            experimentData.push({
+                no: dataCounter,
+                voltage: voltage,
+                resistance: resistance,
+                current: current
+            });
+
+            updateDataTable();
+            showToast('Data berhasil dicatat!');
+            updateConclusion();
+        }
+
+        // Update Data Table
+        function updateDataTable() {
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = '';
+
+            experimentData.forEach(data => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${data.no}</td>
+                    <td>${data.voltage.toFixed(1)}</td>
+                    <td>${data.resistance.toFixed(0)}</td>
+                    <td>${data.current.toFixed(4)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Clear Data Function
+        function clearData() {
+            experimentData = [];
+            dataCounter = 0;
+            updateDataTable();
+            document.getElementById('conclusionText').textContent = 'Lakukan percobaan dan catat minimal 3 data untuk melihat kesimpulan.';
+            showToast('Data berhasil dihapus!', true);
+        }
+
+        // Update Conclusion
+        function updateConclusion() {
+            if (experimentData.length >= 3) {
+                const conclusionText = `Berdasarkan ${experimentData.length} data percobaan yang telah dikumpulkan, terbukti bahwa:<br><br>
+                    <strong>1.</strong> Ketika tegangan (V) diperbesar dengan hambatan tetap, kuat arus (I) juga meningkat secara proporsional.<br><br>
+                    <strong>2.</strong> Ketika hambatan (R) diperbesar dengan tegangan tetap, kuat arus (I) menurun.<br><br>
+                    <strong>3.</strong> Hubungan ini membuktikan kebenaran Hukum Ohm: <strong>V = I × R</strong><br><br>
+                    Kesimpulan: Semakin besar tegangan yang diberikan, semakin besar pula kuat arus yang mengalir dalam rangkaian listrik.`;
+                document.getElementById('conclusionText').innerHTML = conclusionText;
+            }
+        }
+
+        // Show Toast Notification
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast' + (isError ? ' error' : '');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // Download PDF Function
+        async function downloadPDF() {
+            const btn = document.getElementById('downloadBtn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Membuat PDF...';
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const margin = 20;
+                let yPos = margin;
+
+                // Helper functions
+                const addText = (text, x, y, options = {}) => {
+                    doc.setFontSize(options.size || 12);
+                    doc.setFont('helvetica', options.style || 'normal');
+                    doc.setTextColor(options.color || 0);
+                    doc.text(text, x, y, options);
+                };
+
+                const addLine = (y, color = [0, 150, 200]) => {
+                    doc.setDrawColor(...color);
+                    doc.setLineWidth(0.5);
+                    doc.line(margin, y, pageWidth - margin, y);
+                };
+
+                // Header
+                doc.setFillColor(26, 26, 46);
+                doc.rect(0, 0, pageWidth, 45, 'F');
+                
+                addText('LAPORAN PRAKTIKUM FISIKA', pageWidth / 2, 18, {
+                    size: 18, style: 'bold', color: [0, 212, 255], align: 'center'
+                });
+                addText('Laboratorium Maya - Hukum Ohm', pageWidth / 2, 28, {
+                    size: 14, color: [150, 150, 150], align: 'center'
+                });
+                addText('Rangkaian Listrik Sederhana', pageWidth / 2, 36, {
+                    size: 11, color: [100, 100, 100], align: 'center'
+                });
+
+                yPos = 55;
+
+                // Student Info Box
+                doc.setFillColor(240, 248, 255);
+                doc.roundedRect(margin, yPos, pageWidth - 2 * margin, 25, 3, 3, 'F');
+                doc.setDrawColor(0, 150, 200);
+                doc.roundedRect(margin, yPos, pageWidth - 2 * margin, 25, 3, 3, 'S');
+
+                addText('DATA PRAKTIKAN', margin + 5, yPos + 8, {size: 10, style: 'bold', color: [0, 100, 150]});
+                addText(`Nama: ${userData.nama}`, margin + 5, yPos + 16, {size: 11});
+                addText(`Kelas: ${userData.kelas}`, margin + 90, yPos + 16, {size: 11});
+                addText(`Tanggal: ${new Date().toLocaleDateString('id-ID', {
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                })}`, margin + 5, yPos + 22, {size: 10, color: [100, 100, 100]});
+
+                yPos += 35;
+
+                // Objective Section
+                addText('I. TUJUAN PERCOBAAN', margin, yPos, {size: 13, style: 'bold', color: [0, 100, 150]});
+                yPos += 3;
+                addLine(yPos, [0, 150, 200]);
+                yPos += 8;
+                
+                const tujuan = 'Membuktikan hubungan antara tegangan (V), kuat arus (I), dan hambatan (R) dalam sebuah rangkaian listrik sederhana sesuai dengan Hukum Ohm.';
+                const tujuanLines = doc.splitTextToSize(tujuan, pageWidth - 2 * margin);
+                addText(tujuanLines, margin, yPos, {size: 11});
+                yPos += tujuanLines.length * 6 + 10;
+
+                // Theory Section
+                addText('II. LANDASAN TEORI', margin, yPos, {size: 13, style: 'bold', color: [0, 100, 150]});
+                yPos += 3;
+                addLine(yPos, [0, 150, 200]);
+                yPos += 8;
+
+                const teori = [
+                    'Hukum Ohm menyatakan bahwa besar arus listrik (I) yang mengalir melalui sebuah',
+                    'penghantar berbanding lurus dengan tegangan (V) dan berbanding terbalik dengan',
+                    'hambatan (R). Hubungan ini dirumuskan sebagai:'
+                ];
+                teori.forEach(line => {
+                    addText(line, margin, yPos, {size: 11});
+                    yPos += 6;
+                });
+                yPos += 5;
+
+                // Formula Box
+                doc.setFillColor(230, 255, 230);
+                doc.roundedRect(pageWidth/2 - 30, yPos - 2, 60, 15, 2, 2, 'F');
+                doc.setDrawColor(0, 180, 100);
+                doc.roundedRect(pageWidth/2 - 30, yPos - 2, 60, 15, 2, 2, 'S');
+                addText('V = I × R', pageWidth / 2, yPos + 8, {
+                    size: 16, style: 'bold', color: [0, 120, 60], align: 'center'
+                });
+                yPos += 20;
+
+                const keterangan = [
+                    'Keterangan:',
+                    '• V = Tegangan listrik (Volt)',
+                    '• I = Kuat arus listrik (Ampere)', 
+                    '• R = Hambatan listrik (Ohm)'
+                ];
+                keterangan.forEach(line => {
+                    addText(line, margin, yPos, {size: 10, style: line === 'Keterangan:' ? 'bold' : 'normal'});
+                    yPos += 5;
+                });
+                yPos += 10;
+
+                // Procedure Section
+                addText('III. LANGKAH PERCOBAAN', margin, yPos, {size: 13, style: 'bold', color: [0, 100, 150]});
+                yPos += 3;
+                addLine(yPos, [0, 150, 200]);
+                yPos += 8;
+
+                const langkah = [
+                    '1. Menyusun rangkaian seri sederhana yang terdiri dari baterai dan resistor.',
+                    '2. Memasang amperemeter secara seri untuk mengukur kuat arus listrik.',
+                    '3. Menggunakan voltmeter secara paralel untuk mengukur tegangan.',
+                    '4. Mengatur nilai hambatan resistor pada nilai tetap.',
+                    '5. Mengubah nilai tegangan baterai (contoh: 3V, 6V, 9V, 12V).',
+                    '6. Mencatat nilai kuat arus yang ditunjukkan amperemeter pada setiap perubahan.',
+                    '7. Menganalisis hubungan antara tegangan dan kuat arus.'
+                ];
+                langkah.forEach(step => {
+                    const stepLines = doc.splitTextToSize(step, pageWidth - 2 * margin);
+                    addText(stepLines, margin, yPos, {size: 10});
+                    yPos += stepLines.length * 5 + 2;
+                });
+                yPos += 8;
+
+                // Data Table Section
+                addText('IV. DATA HASIL PERCOBAAN', margin, yPos, {size: 13, style: 'bold', color: [0, 100, 150]});
+                yPos += 3;
+                addLine(yPos, [0, 150, 200]);
+                yPos += 8;
+
+                if (experimentData.length === 0) {
+                    addText('Belum ada data percobaan yang dicatat.', margin, yPos, {size: 11, style: 'italic', color: [150, 150, 150]});
+                    yPos += 15;
+                } else {
+                    // Table Header
+                    const colWidths = [20, 40, 40, 50];
+                    const headers = ['No', 'V (Volt)', 'R (Ohm)', 'I (Ampere)'];
+                    let xPos = margin;
+
+                    doc.setFillColor(0, 150, 200);
+                    doc.rect(margin, yPos - 2, pageWidth - 2 * margin, 10, 'F');
+
+                    headers.forEach((header, i) => {
+                        addText(header, xPos + colWidths[i] / 2, yPos + 5, {
+                            size: 10, style: 'bold', color: [255, 255, 255], align: 'center'
+                        });
+                        xPos += colWidths[i];
+                    });
+                    yPos += 12;
+
+                    // Table Data
+                    experimentData.forEach((data, index) => {
+                        if (yPos > pageHeight - 50) {
+                            doc.addPage();
+                            yPos = margin;
+                        }
+
+                        doc.setFillColor(index % 2 === 0 ? 250 : 240, index % 2 === 0 ? 250 : 245, 255);
+                        doc.rect(margin, yPos - 4, pageWidth - 2 * margin, 8, 'F');
+
+                        xPos = margin;
+                        const rowData = [
+                            data.no.toString(),
+                            data.voltage.toFixed(1),
+                            data.resistance.toFixed(0),
+                            data.current.toFixed(4)
+                        ];
+                        rowData.forEach((cell, i) => {
+                            addText(cell, xPos + colWidths[i] / 2, yPos + 1, {size: 10, align: 'center'});
+                            xPos += colWidths[i];
+                        });
+                        yPos += 8;
+                    });
+
+                    // Table border
+                    doc.setDrawColor(200, 200, 200);
+                    doc.rect(margin, yPos - 8 - (experimentData.length * 8) - 12, pageWidth - 2 * margin, (experimentData.length * 8) + 14, 'S');
+                    yPos += 10;
+                }
+
+                // Check for page break before conclusion
+                if (yPos > pageHeight - 80) {
+                    doc.addPage();
+                    yPos = margin;
+                }
+
+                // Conclusion Section
+                addText('V. KESIMPULAN', margin, yPos, {size: 13, style: 'bold', color: [0, 100, 150]});
+                yPos += 3;
+                addLine(yPos, [0, 150, 200]);
+                yPos += 8;
+
+                doc.setFillColor(230, 255, 240);
+                doc.roundedRect(margin, yPos - 2, pageWidth - 2 * margin, 45, 3, 3, 'F');
+                doc.setDrawColor(0, 180, 100);
+                doc.roundedRect(margin, yPos - 2, pageWidth - 2 * margin, 45, 3, 3, 'S');
+
+                const kesimpulan = [
+                    `Berdasarkan ${experimentData.length > 0 ? experimentData.length : 'hasil'} percobaan yang telah dilakukan:`,
+                    '',
+                    '1. Semakin besar tegangan (V) yang diberikan, semakin besar kuat arus (I)',
+                    '   yang mengalir dalam rangkaian.',
+                    '2. Semakin besar hambatan (R), semakin kecil kuat arus (I) yang mengalir.',
+                    '3. Percobaan ini membuktikan kebenaran Hukum Ohm: V = I × R'
+                ];
+                kesimpulan.forEach(line => {
+                    addText(line, margin + 5, yPos + 3, {size: 10});
+                    yPos += 6;
+                });
+                yPos += 15;
+
+                // Footer
+                const footerY = pageHeight - 15;
+                addLine(footerY - 5, [200, 200, 200]);
+                addText('© 2026 Siti Sundari, M.Pd. | Laboratorium Maya Fisika SMA', pageWidth / 2, footerY, {
+                    size: 9, color: [120, 120, 120], align: 'center'
+                });
+                addText(`Dicetak: ${new Date().toLocaleString('id-ID')}`, pageWidth / 2, footerY + 5, {
+                    size: 8, color: [150, 150, 150], align: 'center'
+                });
+
+                // Save PDF
+                const fileName = `Laporan_HukumOhm_${userData.nama.replace(/\s+/g, '_')}_${userData.kelas.replace(/\s+/g, '_')}.pdf`;
+                doc.save(fileName);
+                
+                showToast('PDF berhasil diunduh!');
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                showToast('Gagal membuat PDF. Silakan coba lagi.', true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '📄 Unduh Laporan PDF';
+            }
+        }
+
+        // Initialize circuit on load
+        updateCircuit();
+    </script>
+</body>
+</html>
